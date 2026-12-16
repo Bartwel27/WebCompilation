@@ -17,7 +17,6 @@
             font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
         }
         .wrap { max-width:900px; margin:0 auto; }
-        header { margin-bottom:24px; }
         h1 { font-size:1.6rem; margin:0 0 6px; font-weight:700; }
         h1 span { color:var(--accent); }
         .subtitle { color:var(--muted); font-size:0.9rem; margin:0; }
@@ -76,15 +75,15 @@
 <div class="wrap">
     <header>
         <h1>Multi-Language <span>Runner</span></h1>
-        <p class="subtitle">Python (Skulpt) · Bash (just-bash) · PHP (php-wasm) — all in your browser</p>
+        <p class="subtitle">Python (Skulpt) · PHP (php-wasm) · Bash (just-bash) — all in your browser</p>
     </header>
 
     <div class="card">
         <div class="card-label">Language</div>
         <select id="lang">
             <option value="python">Python (Skulpt)</option>
-            <option value="bash">Bash (just-bash)</option>
             <option value="php">PHP (php-wasm)</option>
+            <option value="bash">Bash (just-bash)</option>
         </select>
 
         <div class="card-label">Code</div>
@@ -102,7 +101,7 @@
         <div id="mycanvas"></div>
     </div>
 
-    <footer>Python via Skulpt · Bash via just-bash · PHP via php-wasm (CDN)</footer>
+    <footer>Python via Skulpt · PHP via php-wasm · Bash via just-bash (CDN)</footer>
 </div>
 
 <script type="text/javascript">
@@ -118,17 +117,17 @@ for _ in range(4):
 print("Hello World")
 print("Square drawn!")`,
 
-    bash: `echo "Hello from Bash!"
-for i in 1 2 3; do
-  echo "Count: $i"
-done`,
-
     php: `<?php
 echo "Hello from PHP!\\n";
 for ($i = 1; $i <= 3; $i++) {
     echo "Count: $i\\n";
 }
-?>`
+?>`,
+
+    bash: `echo "Hello from Bash!"
+for i in 1 2 3; do
+  echo "Count: $i"
+done`
 };
 
 /* ----------------------------- Helpers ----------------------------- */
@@ -174,28 +173,7 @@ async function runPython(prog) {
     });
 }
 
-/* ----------------------------- Bash (just-bash via CDN) ----------------------------- */
-// just-bash is a pure TypeScript bash interpreter with in-memory filesystem.
-// Usage: const bash = new Bash(); const result = await bash.exec(command);
-// Reference: https://github.com/vercel-labs/just-bash
-async function runBash(prog) {
-    setStatus("Loading just-bash…");
-    try {
-        // Dynamically import just-bash from CDN (ESM)
-        const { Bash } = await import('https://cdn.jsdelivr.net/npm/just-bash@3/+esm');
-        const bash = new Bash();
-        const result = await bash.exec(prog);
-        if (result.stdout) appendOut(result.stdout);
-        if (result.stderr) appendOut(result.stderr);
-    } catch (e) {
-        appendOut("Bash error: " + e.message);
-    }
-}
-
-/* ----------------------------- PHP (php-wasm via CDN) ----------------------------- */
-// php-wasm's PhpWeb is a class, not a factory function.
-// Output is captured via addEventListener('output', ...), not a config option.
-// Reference: https://github.com/seanmorris/php-wasm
+/* ----------------------------- PHP (php-wasm) ----------------------------- */
 async function runPhp(prog) {
     setStatus("Loading php-wasm…");
     try {
@@ -213,6 +191,20 @@ async function runPhp(prog) {
     }
 }
 
+/* ----------------------------- Bash (just-bash) ----------------------------- */
+async function runBash(prog) {
+    setStatus("Loading just-bash…");
+    try {
+        const { Bash } = await import('https://cdn.jsdelivr.net/npm/just-bash@3/+esm');
+        const bash = new Bash();
+        const result = await bash.exec(prog);
+        if (result.stdout) appendOut(result.stdout);
+        if (result.stderr) appendOut(result.stderr);
+    } catch (e) {
+        appendOut("Bash error: " + e.message);
+    }
+}
+
 /* ----------------------------- Dispatcher ----------------------------- */
 async function runit() {
     const lang = langSel.value;
@@ -222,8 +214,8 @@ async function runit() {
     btn.disabled = true;
     try {
         if (lang === 'python') await runPython(prog);
-        else if (lang === 'bash') await runBash(prog);
         else if (lang === 'php') await runPhp(prog);
+        else if (lang === 'bash') await runBash(prog);
     } catch (e) {
         appendOut("\nFatal: " + (e && e.message ? e.message : e));
     } finally {
@@ -234,7 +226,6 @@ async function runit() {
 $('runBtn').addEventListener('click', runit);
 </script>
 
-<!-- Python (Skulpt) from CDN -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.0/jquery.min.js"></script>
 <script src="https://skulpt.org/js/skulpt.min.js" type="text/javascript"></script>
 <script src="https://skulpt.org/js/skulpt-stdlib.js" type="text/javascript"></script>
